@@ -49,6 +49,7 @@ No build step: plain HTML, CSS and JavaScript with [D3.js](https://d3js.org/) v7
 ## Design
 
 - **Scrolling:** in two scenes the picture stays in place and changes as the text moves past. Scrolling stops at every stage (`.stop`), so one flick never skips a chart; a stage taller than the screen scrolls normally first. Readers who ask for reduced motion scroll freely. The menu follows the story and marks the part being read. "See more" boxes hold the charts for curious readers.
+- **Emphasis:** the marks a chart's title talks about keep their full colour and the rest go paler, until the reader points at the chart.
 - **Colour:** purple and yellow-orange, defined once as tokens at the top of `style.css`. Purple shades mean grades, yellow-orange against purple means 2019 against 2025, and yellow-orange shades mean the share of degree holders on the map.
 - **Typography:** Roboto Slab for headings, Fira Sans for text.
 - **Access:** every chart except the opening squares and the ending has a "Show the numbers" table, legend entries single out one group, and animations are off for readers who ask their device for reduced motion.

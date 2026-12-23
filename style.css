@@ -169,7 +169,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .progress { position: absolute; inset: auto 0 0; height: 3px; background: var(--rule); }
 .progress::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(var(--read, 0)); transform-origin: left; }
 
-/* ===== Back to top: always within reach ===== */
+/* ===== Back to top: appears after the first screen ===== */
 .to-top {
     display: grid;
     position: fixed;
@@ -185,6 +185,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
     background: var(--accent);
     color: var(--field);
 }
+.to-top { visibility: hidden; opacity: 0; transition: opacity 200ms, visibility 200ms; }
+.to-top.is-shown { visibility: visible; opacity: 1; }
 .to-top:hover { background: var(--field-text); }
 .to-top svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -391,6 +393,7 @@ path.fan-median { fill: none; stroke: var(--grade-a); stroke-width: 2.5px; strok
 .map-borders { fill: none; stroke: var(--surface); stroke-width: 0.8px; pointer-events: none; }
 .map-outline { fill: none; stroke: var(--map-outline); stroke-width: 2.5px; stroke-linejoin: round; pointer-events: none; }
 .map-coast { fill: none; stroke: var(--axis-strong); stroke-width: 0.8px; pointer-events: none; }
+.map-outline.is-thin { stroke-width: 1.5px; }
 .map-leader { stroke: var(--map-outline); stroke-width: 1px; }
 
 .chart .pair-value { font: 700 28px var(--slab); fill: var(--heading); }
@@ -403,6 +406,10 @@ path.fan-median { fill: none; stroke: var(--grade-a); stroke-width: 2.5px; strok
 .chart .is-dimmed { opacity: 0.12; }
 .is-back { opacity: 0.25; }
 .hit { fill: transparent; }
+/* What the title talks about stays strong (see stress() in charts.js). */
+.is-in .is-quiet:not(.is-dimmed) { opacity: 0.4; transition: opacity 500ms 900ms; }
+.chart svg:hover .is-quiet:not(.mark), .chart svg:hover:not(.is-hovering) .is-quiet, figure:has([aria-pressed="true"]) .is-quiet:not(.is-dimmed) { opacity: 1; transition: opacity 150ms; }
+.chart .is-picked { fill: var(--text); font-weight: 600; }
 
 /* Chart entrances: marks wait in their first frame until the chart is on screen (.is-in).
  * After playing, nothing is left on the mark, so hover and filters work as usual. */
