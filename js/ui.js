@@ -1,136 +1,94 @@
-/* Page behaviour: tabs, side panel, back-to-top button, theme switch, chart entrances, legend filters, data tables.
- * Loaded before the chart files, which use whenTabOpens(), animate(), drawLegend() and addTable().
+/* Page behaviour: loading charts, the menu, reading progress, back-to-top button, scroll steps,
+ * chart entrances, legend filters, data tables. Loaded before the chart files, which use
+ * draw(), onStep(), animate(), drawLegend() and addTable().
  */
 
-/* ---------- Tabs: each section of the story is one tab, addressed by its #id ---------- */
-
-const panels = Array.from(document.querySelectorAll("main > section"));
-const tabLinks = Array.from(document.querySelectorAll(".tabs a"));
-const siteTitle = document.title;
-const waiting = new Map(); // section id -> functions to run the first time it opens
-const opened = new Set();
-
-/* Charts are only loaded and drawn when their tab is first opened. */
-function whenTabOpens(id, fn) {
-    if (opened.has(id)) fn().then(() => { if (landOn) landOn(); });
-    else waiting.set(id, [...(waiting.get(id) || []), fn]);
-}
-function openCharts(id) {
-    opened.add(id);
-    const drawing = Promise.all((waiting.get(id) || []).map(fn => fn()));
-    waiting.delete(id);
-    return drawing;
-}
-
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-let currentPanel = null;
+const phone = window.matchMedia("(max-width: 700px)").matches; // the main charts have a narrow version
 
-let picked = null; // the part a link was pressed for: it stays marked until the reader scrolls on
-let landOn = null; // set while a link into a tab waits for the charts above it to be drawn
+/* ---------- Loading: main charts at once, "See more" charts when their box is opened ---------- */
 
-function showTab(moveFocus) {
-    const target = document.getElementById(location.hash.slice(1));
-    const panel = (target && target.closest("main > section")) || panels[0];
+const drawing = [];
 
-    panels.forEach(p => p.classList.toggle("is-active", p === panel));
-    tabLinks.forEach(a => {
-        if (a.hash === `#${panel.id}`) {
-            a.setAttribute("aria-current", "page");
-            const bar = a.parentElement;
-            bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
-            document.title = panel === panels[0] ? siteTitle : `${a.textContent} | ${siteTitle}`;
-        } else {
-            a.removeAttribute("aria-current");
-        }
+function draw(chart, file, fn) {
+    const node = document.querySelector(chart);
+    const box = node.closest("details.more");
+    const go = () => Promise.all([file].flat().map(f => d3.json(f))).then(data => fn(...data)).catch(err => {
+        console.error(err);
+        d3.select(node).append("p").attr("class", "chart-note")
+            .text("This chart could not be loaded. If you opened the file directly, serve the folder over HTTP instead.");
     });
-    d3.select(".tooltip").classed("is-visible", false);
-    const sameTab = panel === currentPanel;
-    currentPanel = panel;
-    const place = target && target !== panel ? target : panel;
-    picked = place;
-    if (moveFocus) {
-        place.tabIndex = -1;
-        place.focus({ preventScroll: true }); // screen readers continue from the new place
-    }
-    landOn = null;
-    if (place === panel) {
-        window.scrollTo(0, 0);
-    } else {
-        place.scrollIntoView({ behavior: sameTab && !calm.matches ? "smooth" : "auto" });
-        // Charts drawn above the target push it down, so land on it again once they are in.
-        if (!sameTab) landOn = () => { if (currentPanel === panel) place.scrollIntoView(); landOn = null; };
-    }
-    openCharts(panel.id).then(() => { if (landOn && opened.has(panel.id) && panel.querySelector(".chart svg")) landOn(); });
-    updateSidePanel();
+    if (box) box.addEventListener("toggle", go, { once: true });
+    else drawing.push(go());
 }
 
-/* ---------- Side panel: "On this page", built from the data-nav labels in each tab ---------- */
+/* Charts push the page down as they arrive, so a link into the page lands again once they are in. */
+let moved = false;
+["wheel", "touchmove", "keydown", "pointerdown"].forEach(type =>
+    window.addEventListener(type, () => { moved = true; }, { once: true, passive: true }));
+document.addEventListener("DOMContentLoaded", () => Promise.all(drawing).then(() => {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && !moved) target.scrollIntoView();
+    updateReading();
+}));
+window.addEventListener("beforeprint", () => document.querySelectorAll("details.more").forEach(d => { d.open = true; }));
 
-const wide = window.matchMedia("(min-width: 1200px)");
-const sidePanels = new Map(); // section -> { box, links, targets, fill }
+/* ---------- Menu: marks the chapter being read and how far the reader is ---------- */
 
-panels.forEach(panel => {
-    const targets = Array.from(panel.querySelectorAll("[data-nav]"));
-    const nav = d3.select(panel).select(".section-body").insert("nav", ":first-child")
-        .attr("class", "side-panel").attr("aria-label", "On this page");
-    const box = nav.append("details");
-    box.append("summary").text("On this page");
-    const list = box.append("div").attr("class", "side-list");
-    const fill = list.append("span").attr("class", "side-fill");
-    const links = list.append("ol").selectAll("li").data(targets).join("li").append("a")
-        .attr("href", d => `#${d.id}`).text(d => d.dataset.nav)
-        .on("click", function (event) {
-            if (!wide.matches) box.node().open = false;
-            if (location.hash === this.hash) { event.preventDefault(); showTab(true); } // same link pressed twice
-        });
-    sidePanels.set(panel, { box: box.node(), links: links.nodes(), targets, fill: fill.node() });
+const chapters = Array.from(document.querySelectorAll("[data-chapter]"));
+const menu = document.getElementById("menu");
+const menuButton = document.getElementById("menu-button");
+const progress = document.getElementById("progress");
+
+function openMenu(open) {
+    menuButton.setAttribute("aria-expanded", open);
+    menu.classList.toggle("is-open", open);
+}
+menuButton.addEventListener("click", () => openMenu(menuButton.getAttribute("aria-expanded") !== "true"));
+menu.addEventListener("click", event => { if (event.target.closest("a")) openMenu(false); });
+document.addEventListener("click", event => { if (!event.target.closest(".site-header")) openMenu(false); });
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !menu.classList.contains("is-open")) return;
+    openMenu(false);
+    menuButton.focus();
 });
 
-function openSidePanels() { sidePanels.forEach(p => { p.box.open = wide.matches; }); }
-wide.addEventListener("change", openSidePanels);
-openSidePanels();
-
-/* Mark the part being read. Two charts side by side share a row, so both are marked. */
-["wheel", "touchmove", "keydown"].forEach(type =>
-    window.addEventListener(type, () => { picked = null; }, { passive: true }));
-
-function updateSidePanel() {
-    if (!currentPanel) return;
-    const { links, targets, fill } = sidePanels.get(currentPanel);
-    const tops = targets.map(t => Math.round(t.getBoundingClientRect().top));
-    const line = window.innerHeight * 0.35;
-    const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-    const reached = tops.filter(t => t <= line);
-    const chosen = targets.indexOf(picked);
-    const row = chosen >= 0 ? tops[chosen] : atEnd ? tops[tops.length - 1] : reached.length ? Math.max(...reached) : null;
-    let last = null;
-    links.forEach((a, i) => {
-        const here = chosen >= 0 ? i === chosen : tops[i] === row;
-        a.classList.toggle("is-here", here);
-        if (here && !last) a.setAttribute("aria-current", "location");
+function updateReading() {
+    const line = window.innerHeight * 0.4;
+    const here = chapters.filter(c => c.getBoundingClientRect().top <= line).pop() || chapters[0];
+    menu.querySelectorAll("a").forEach(a => {
+        if (a.hash === `#${here.id}`) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
-        if (here) last = a;
     });
-    fill.style.height = last ? `${last.offsetTop + last.offsetHeight}px` : "0";
+    const length = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.setProperty("--read", length > 0 ? Math.min(1, window.scrollY / length) : 0);
 }
-
 let queued = false;
-function queueUpdate() {
+function queueReading() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; updateSidePanel(); });
+    requestAnimationFrame(() => { queued = false; updateReading(); });
 }
-window.addEventListener("scroll", queueUpdate, { passive: true });
-window.addEventListener("resize", queueUpdate);
+window.addEventListener("scroll", queueReading, { passive: true });
+window.addEventListener("resize", queueReading);
 
 /* ---------- Back to top ---------- */
 
 document.getElementById("to-top").addEventListener("click", () => {
-    picked = null;
     window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
-    currentPanel.tabIndex = -1;
-    currentPanel.focus({ preventScroll: true });
+    document.querySelector(".brand").focus({ preventScroll: true });
 });
+
+/* ---------- Scroll steps: the picture stays, and changes when the next text reaches the reading line ---------- */
+
+function onStep(steps, fn) {
+    // On phones the picture covers the upper part of the screen, so the reading line sits lower.
+    const line = phone ? 72 : 55;
+    const watcher = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) fn(e.target.dataset);
+    }), { rootMargin: `-${line}% 0px -${100 - line}% 0px` });
+    document.querySelectorAll(`${steps} .step`).forEach(step => watcher.observe(step));
+}
 
 /* ---------- Chart entrances: each chart builds itself once, when it first comes into view ----------
  * animate() only tags marks; style.css holds the motion, and drops all of it for reduced motion.
@@ -146,25 +104,6 @@ const entrance = new IntersectionObserver(entries => entries.forEach(e => {
     entrance.unobserve(e.target);
 }), { rootMargin: "0px 0px -15% 0px" });
 document.querySelectorAll(".chart").forEach(c => entrance.observe(c));
-
-window.addEventListener("hashchange", () => {
-    if (location.hash !== "#content") showTab(true); // #content is the skip link
-});
-window.addEventListener("beforeprint", () => panels.forEach(p => openCharts(p.id)));
-
-/* ---------- Theme ---------- */
-
-const themeButton = document.getElementById("theme-toggle");
-function labelThemeButton() {
-    themeButton.textContent = document.documentElement.dataset.theme === "dark" ? "Light theme" : "Dark theme";
-}
-themeButton.addEventListener("click", () => {
-    const root = document.documentElement;
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) { /* storage blocked: lasts for this visit */ }
-    labelThemeButton();
-});
-labelThemeButton();
 
 /* ---------- Legends: pressing an entry singles out its marks; pressing it again shows all ---------- */
 
@@ -206,5 +145,3 @@ document.querySelectorAll(".chart").forEach(chart => {
     new ResizeObserver(() => hint.classList.toggle("is-needed", chart.scrollWidth > chart.clientWidth + 4)).observe(chart);
     new MutationObserver(() => hint.classList.toggle("is-needed", chart.scrollWidth > chart.clientWidth + 4)).observe(chart, { childList: true });
 });
-
-showTab(false);

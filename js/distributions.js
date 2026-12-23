@@ -1,4 +1,4 @@
-/* Section 3 charts: "Squeezed against the ceiling" (time + distributions)
+/* Charts about course averages: how they are spread out, and how that changed.
  * One value per course section: its average grade (GPA, 0–4.0), computed from its letter-grade counts.
  * Percentiles and smoothed densities are pre-computed by scripts/prepare_data.py.
  * Re-uses the helpers defined in charts.js (tooltip, hover, makeSvg, legends).
@@ -23,7 +23,7 @@ function densityAt(grid, density, value) {
 function eventMarkers(svg, x, top, bottom) {
     [
         { at: 2020, text: "Pandemic", anchor: "end", dx: -4 },
-        { at: 2022.92, text: "ChatGPT launch", anchor: "start", dx: 4 },
+        { at: 2022.92, text: phone ? "ChatGPT" : "ChatGPT launch", anchor: "start", dx: 4 },
     ].forEach(n => {
         svg.append("line").attr("class", "annotation-line")
             .attr("x1", x(n.at)).attr("x2", x(n.at)).attr("y1", top - 6).attr("y2", bottom);
@@ -32,11 +32,11 @@ function eventMarkers(svg, x, top, bottom) {
     });
 }
 
-/* ---------- Chart 1: Fan chart (median course GPA over time, with percentile bands) ---------- */
+/* ---------- Fan chart (median course GPA over time, with percentile bands) ---------- */
 
 function drawFan(data) {
     const m = { top: 40, right: 56, bottom: 28, left: 64 };
-    const width = 760, height = 380;
+    const width = phone ? 380 : 760, height = phone ? 330 : 380;
     const svg = makeSvg("#chart-fan", width, height,
         "Line chart: median course GPA per year from 2006 to 2025, with bands for the middle 50% and middle 80% of courses");
 
@@ -47,8 +47,7 @@ function drawFan(data) {
         .call(d3.axisLeft(y).tickValues([2.5, 3, 3.5, 4]).tickSize(-(width - m.left - m.right)).tickFormat(gpaTick))
         .call(g => g.selectAll("text").attr("x", -6));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`)
-        .call(d3.axisBottom(x).tickValues(d3.range(2006, 2026)).tickSize(0).tickPadding(8)
-            .tickFormat(d => `’${String(d).slice(2)}`));
+        .call(d3.axisBottom(x).tickValues(LABEL_YEARS).tickSize(0).tickPadding(8).tickFormat(String));
 
     axisTitle(svg, "Course average (grade points, 0–4.0)", 0, 14);
 
@@ -100,7 +99,7 @@ function drawFan(data) {
         data.map(d => [d.year, gpa(d.p10), range(d.p25, d.p75), gpa(d.p50), gpa(d.p90), d3.format(",")(d.n)]));
 }
 
-/* ---------- Chart 2 (extra): Ridgeline (distribution of course GPA, one ridge per year) ---------- */
+/* ---------- Ridgeline (distribution of course GPA, one ridge per year) ---------- */
 
 function drawRidgeline(data) {
     // Start the axis at 2.0: only 0.2% of course averages fall below it.
@@ -158,7 +157,7 @@ function drawRidgeline(data) {
         years.map(d => [d.year, gpa(d.median), range(d.q1, d.q3), d3.format(",")(d.n)]));
 }
 
-/* ---------- Chart 3: Split violin (course level, 2019 vs 2025) ---------- */
+/* ---------- Split violin (course level, 2019 vs 2025) ---------- */
 
 function drawViolin({ grid, levels }) {
     const m = { top: 60, right: 8, bottom: 30, left: 64 };
@@ -226,7 +225,7 @@ function drawViolin({ grid, levels }) {
         halves.map(d => [`${d.level}, ${d.year}`, gpa(d.median), range(d.q1, d.q3), d3.format(",")(d.n)]));
 }
 
-/* ---------- Chart 4: Box plot + jittered points (subject, latest year) ---------- */
+/* ---------- Box plot + jittered points (subject, latest year) ---------- */
 
 function drawBoxJitter(data) {
     data = data.slice().sort((a, b) => b.median - a.median);
@@ -288,18 +287,7 @@ function drawBoxJitter(data) {
 
 /* ---------- Load data and draw ---------- */
 
-whenTabOpens("distributions", () => Promise.all([
-    d3.json("data/gpa_by_year.json"),
-    d3.json("data/gpa_ridgeline.json"),
-    d3.json("data/gpa_violin.json"),
-    d3.json("data/gpa_by_subject.json"),
-]).then(([byYear, ridgeline, violin, bySubject]) => {
-    drawFan(byYear);
-    drawRidgeline(ridgeline);
-    drawViolin(violin);
-    drawBoxJitter(bySubject);
-}).catch(err => {
-    console.error(err);
-    d3.selectAll("#distributions .chart").append("p").attr("class", "chart-note")
-        .text("The chart data could not be loaded. If you opened this file directly, serve the folder over HTTP instead.");
-}));
+draw("#chart-fan", "data/gpa_by_year.json", drawFan);
+draw("#chart-ridgeline", "data/gpa_ridgeline.json", drawRidgeline);
+draw("#chart-violin", "data/gpa_violin.json", drawViolin);
+draw("#chart-boxplot", "data/gpa_by_subject.json", drawBoxJitter);

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methodology | Is an A still worth what it was?</title>
+    <meta name="description" content="Where the numbers in Grades after AI come from, what was changed, and what could mislead you.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="site-header on-field">
+        <a class="brand" href="index.html">Grades after AI</a>
+        <nav class="menu is-short" aria-label="Site"><a href="index.html">Back to the story</a></nav>
+        <button type="button" class="theme-toggle" id="theme-toggle"></button>
+    </header>
+
+    <main id="content" class="method">
+        <h1>How we know this</h1>
+        <p class="lead">
+            Every chart in the story can be traced back to a public source and a documented transformation. The
+            preprocessing code is in the
+            <a href="https://github.com/m-plus-mints/grades-after-ai">public GitHub repository</a>; the browser only loads
+            the small files in <code>data/</code>.
+        </p>
+
+        <section id="sources"><h2>Data sources</h2>
+            <ul>
+                    <li>
+                        <strong>Grades:</strong> the
+                        <a href="https://github.com/wadefagen/datasets/tree/main/gpa">University of Illinois GPA dataset</a>,
+                        compiled by Wade Fagen-Ulmschneider from University of Illinois public releases.
+                        Each row is a course section with counts of letter grades.
+                    </li>
+                    <li>
+                        <strong>Degree attainment:</strong> U.S. Census Bureau, American Community Survey
+                        2024 1-year estimates,
+                        <a href="https://data.census.gov/table/ACSDT1Y2024.B15003">table B15003</a>,
+                        retrieved through the Census Reporter API.
+                    </li>
+                    <li>
+                        <strong>Map shapes:</strong> U.S. Census Bureau cartographic boundaries via the
+                        us-atlas package, drawn with an Albers USA equal-area projection.
+                    </li>
+                </ul>
+        </section>
+        <section id="cleaning"><h2>Cleaning and assumptions</h2>
+            <ul>
+                    <li>Grade charts use <strong>Spring and Fall terms from 2006 to 2025</strong>, so years are comparable; smaller Summer and Winter terms are excluded.</li>
+                    <li>Only letter grades A+ to F count. Withdrawals (<strong>W</strong>) are excluded because they are not grades.</li>
+                    <li>Letter grades are grouped into four bands: <strong>A</strong> (A+, A, A&minus;), <strong>B</strong>, <strong>C</strong>, and <strong>D/F</strong>.</li>
+                    <li>Course-format codes are grouped into Lecture, Discussion, Lab and Online using the mapping documented in <code>scripts/prepare_data.py</code>.</li>
+                    <li>Subject charts use twelve large subjects present in both comparison years, rather than every subject code. &ldquo;Every large subject&rdquo; in the story means these twelve.</li>
+                    <li>The source dataset already excludes very small sections for privacy: sections with 20 or fewer students are withheld, so the smallest included section has 21 students.</li>
+                    <li><strong>No imputation:</strong> we do not invent or fill in missing grades, sections or states. Published counts and estimates are aggregated as reported.</li>
+                </ul>
+        </section>
+        <section id="processing"><h2>Processing and charts</h2>
+            <ul>
+                    <li>Python scripts using pandas and NumPy convert the raw grade CSV into small JSON files; D3.js then draws the charts in the browser.</li>
+                    <li>A-share means A-range grades divided by all letter grades in the selected group, multiplied by 100.</li>
+                    <li>Each course section also gets one average grade on the 0&ndash;4.0 scale, weighted by its letter-grade counts. A+ and A both count as 4.0.</li>
+                    <li>Fan charts show the median section average with the middle 50% and middle 80% of sections. Ridgelines and violins use Gaussian kernel density estimates with bandwidth 0.07 GPA points, reflected at the 4.0 ceiling.</li>
+                    <li>Box plots use the median, quartiles and Tukey whiskers; each dot is one course section.</li>
+                    <li>For the map, bachelor&rsquo;s-or-higher means ACS categories B15003_022E through B15003_025E divided by B15003_001E, the population aged 25 and over.</li>
+                </ul>
+        </section>
+        <section id="projection"><h2>The map</h2>
+            <p>
+                The map uses an <strong>Albers equal-area projection</strong>, the standard projection for maps of the
+                United States: it keeps the true relative area of every state, so a large state does not look more
+                important than a small one because of how the round Earth was flattened. Alaska and Hawaii are moved in
+                as insets.
+            </p>
+            <p>
+                The District of Columbia (66%) has the highest share of all, but it is a single city and not a state, so
+                the story does not compare it with the others.
+            </p>
+        </section>
+        <section id="limitations"><h2>Limits and uncertainty</h2>
+            <ul>
+                    <li><strong>One university is not all higher education.</strong> UIUC patterns may not generalise to other institutions, countries or grading cultures.</li>
+                    <li><strong>Correlation is not causation.</strong> The long pre-ChatGPT rise and the 2020 pandemic jump mean AI cannot explain the whole trend.</li>
+                    <li>Course mix changes over time. More online, graduate or differently assessed courses can move averages even if standards within each course stay fixed.</li>
+                    <li>Section averages hide individual students. A course averaging 3.6 can still contain C grades.</li>
+                    <li>The ACS values are survey estimates. The map&rsquo;s tooltips and table give each state&rsquo;s margin of error (90% confidence), from &plusmn;0.2 points in California to &plusmn;2.0 in the District of Columbia. Small gaps can be noise: Massachusetts (48.3%) and Colorado (47.8%) are too close to rank.</li>
+                    <li>The map shows where degree holders live in 2024, not where they studied or what their degree earns.</li>
+                </ul>
+        </section>
+        <section id="claims"><h2>What we can and cannot claim</h2>
+            <p>
+                We compare grades before and after ChatGPT. We do not measure how much students use AI, what they learned
+                or what they earn later, so the story never says that AI caused the rise.
+            </p>
+            <p>
+                We treat a pattern as stronger when it appears across years, levels, formats and subjects, and weaker when
+                it depends on one comparison or one place.
+            </p>
+        </section>
+        <section id="team"><h2>Who did what</h2>
+            <p>
+                All three of us chose the datasets and charts together and worked on the front end. Amirhossein mainly led
+                the data preprocessing and back-end work, Mehrsa the documentation, and Mohammad the prompt development.
+            </p>
+            <ul>
+                <li><strong>Amirhossein Mahdinejad:</strong> data preprocessing, back-end and front-end development</li>
+                <li><strong>Mehrsa Malek Zadeh Amoli:</strong> documentation and front-end development</li>
+                <li><strong>Mohammad Hashemi:</strong> prompt and front-end development</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="site-footer on-field">
+        <img src="logo_verticale_COLORE.png" alt="University of Genoa logo" class="project-logo">
+        <div class="footer-text">
+            <p>
+                <strong>M+Mints</strong><br>
+                Amirhossein Mahdinejad &mdash; data preprocessing, back-end and front-end development<br>
+                Mehrsa Malek Zadeh Amoli &mdash; documentation and front-end development<br>
+                Mohammad Hashemi &mdash; prompt and front-end development
+            </p>
+            <p>Data Visualization course, University of Genoa, 2026. <a href="index.html">Read the story</a></p>
+            <p>
+                Data: <a href="https://github.com/wadefagen/datasets/tree/main/gpa">UIUC GPA dataset</a>
+                (Wade Fagen-Ulmschneider, University of Illinois) and
+                <a href="https://data.census.gov/table/ACSDT1Y2024.B15003">U.S. Census Bureau, ACS 2024, table B15003</a>.
+                Charts made with <a href="https://d3js.org/">D3.js</a>.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -59,7 +59,7 @@ SUBJECTS = {
 # Grade points on the UIUC 4.0 scale (A+ counts as 4.0, like A).
 POINTS = [4.0, 4.0, 3.67, 3.33, 3.0, 2.67, 2.33, 2.0, 1.67, 1.33, 1.0, 0.67, 0.0]
 
-# Section 3: smoothed distributions (kernel density estimates) are evaluated on this grid.
+# Smoothed distributions (kernel density estimates) are evaluated on this grid.
 GRID = np.round(np.arange(1.5, 4.0001, 0.025), 3)
 BANDWIDTH = 0.07  # GPA points; close to Silverman's rule for ~5,000 sections a year
 
@@ -123,12 +123,6 @@ def main() -> None:
         for y, r in by_year.iterrows()
     ])
 
-    # Waffle: grade bands, before vs. after.
-    write("waffle.json", [
-        {"year": y, **{b: round(100 * by_year.loc[y, f"band_{b}"] / by_year.loc[y, "graded"], 2) for b in BANDS}}
-        for y in (BEFORE, AFTER)
-    ])
-
     # Bar chart: share of A grades by course format, latest year.
     latest = df[df["Year"] == AFTER]
     write("a_by_format.json", [
@@ -158,7 +152,7 @@ def main() -> None:
         for s, g in two[two["Subject"].isin(SUBJECTS)].groupby("Subject")
     ])
 
-    # ---------- Section 3: time + distributions (one value per course section: its GPA) ----------
+    # ---------- Course averages (one value per course section: its GPA) ----------
 
     # Fan chart: percentiles of section GPA per year.
     write("gpa_by_year.json", [

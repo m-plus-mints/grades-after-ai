@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/degree_by_state.json for Section 4 (the map).
+"""Build data/degree_by_state.json for the map.
 
 Source: U.S. Census Bureau, American Community Survey 2024 1-year estimates,
 table B15003 (Educational Attainment for the Population 25 Years and Over).

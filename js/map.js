@@ -1,4 +1,4 @@
-/* Section 4 map: "Where a degree is common, and where it is rare"
+/* The map: where a degree is common, and where it is rare.
  * Choropleth of the share of adults (25+) with a bachelor's degree or
  * higher, by U.S. state. Data: data/degree_by_state.json, built by
  * scripts/prepare_map_data.py from U.S. Census Bureau ACS 2024 1-year,
@@ -10,7 +10,7 @@
  * not look more important than they are, and Alaska/Hawaii are shown
  * as insets. Colours come from CSS classes in style.css (map-0..5):
  * yellow-orange, because this is a different measure from the purple A-grade
- * share in section 2. No inline styles.
+ * share. No inline styles.
  * Shared helpers (tip, showTip, moveTip, hideTip, makeSvg, hoverOn,
  * hoverOff, pct) come from js/charts.js, loaded before this file.
  */
@@ -24,11 +24,7 @@ function buildMapLegend() {
     drawLegend(document.querySelector('[data-legend="map"]'), labels.map((label, i) => ({ cls: `map-${i}`, label })));
 }
 
-async function drawMap() {
-    const [us, data] = await Promise.all([
-        d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json"),
-        d3.json("data/degree_by_state.json"),
-    ]);
+function drawMap(us, data) {
     const byFips = new Map(data.states.map(d => [d.fips, d]));
     const states = topojson.feature(us, us.objects.states).features;
     const borders = topojson.mesh(us, us.objects.states, (a, b) => a !== b);
@@ -55,7 +51,7 @@ async function drawMap() {
     svg.append("path").attr("class", "map-coast").attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a === b)));
     svg.append("path").attr("class", "map-borders").attr("d", path(borders));
 
-    // Outline and label Illinois, the state sections 2–3 are about. The label sits off the map, in clear space.
+    // Outline and label Illinois, the state the grades come from. The label sits off the map, in clear space.
     const illinois = states.find(d => d.properties.name === "Illinois");
     const [ix, iy] = path.centroid(illinois);
     svg.append("path").attr("class", "map-outline").attr("d", path(illinois));
@@ -80,8 +76,4 @@ async function drawMap() {
 }
 
 buildMapLegend();
-whenTabOpens("map", () => drawMap().catch(err => {
-    console.error(err);
-    d3.select("#chart-map").append("p").attr("class", "chart-note")
-        .text("The map could not be loaded. If you opened this file directly, serve the folder over HTTP instead.");
-}));
+draw("#chart-map", ["https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json", "data/degree_by_state.json"], drawMap);
