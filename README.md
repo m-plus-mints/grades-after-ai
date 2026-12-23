@@ -34,6 +34,7 @@ No values are imputed: the scripts aggregate the published counts and estimates 
 | `index.html` | The story |
 | `methodology.html` | Sources, method, limits and team |
 | `style.css` | All styling, including chart colours (the SVG uses CSS classes only) |
+| `favicon.png`, `apple-touch-icon.png` | The M+Mints logo, for the browser tab and the phone home screen |
 | `js/theme.js` | Light and dark theme (light is the default) |
 | `js/ui.js` | Chart loading, menu, reading progress, scroll steps, chart entrances, legend filters, data tables |
 | `js/charts.js` | Shared chart helpers and the charts about the share of A grades |
