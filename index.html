@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Is an A still worth what it was?</title>
+    <meta name="description" content="Twenty years of university grades, before and after ChatGPT: a data story for anyone deciding whether a degree is worth it.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="site-header on-field">
+        <a class="brand" href="#question">Grades after AI</a>
+        <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <nav class="menu" id="menu" aria-label="The story">
+            <a href="#question">The question</a>
+            <a href="#more-as">More A&rsquo;s</a>
+            <a href="#before-ai">Before AI</a>
+            <a href="#where">Where it happened</a>
+            <a href="#beyond">Beyond grades</a>
+            <a href="#worth-it">So, is it worth it?</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle"></button>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="content">
+        <noscript><p class="no-script">The charts need JavaScript. The text below tells the story without them.</p></noscript>
+
+        <!-- ============ The question, and the count: 100 squares that stay while the text moves ============ -->
+        <section class="scrolly opening on-field">
+            <div class="steps" id="squares-steps">
+                <div class="step step-title" id="question" data-chapter data-year="">
+                    <h1>Is an A still worth what it was?</h1>
+                    <p class="lead">
+                        AI can now write the essay, solve the problem set and fix the code. Those are the tasks
+                        that grades are meant to measure.
+                    </p>
+                    <p>
+                        If you are deciding whether to spend four years on a degree, here is what twenty years of
+                        grades at one large U.S. university can tell you.
+                    </p>
+                    <p class="byline">By Amirhossein Mahdinejad, Mehrsa Malek Zadeh Amoli and Mohammad Hashemi</p>
+                    <a class="scroll-cue" href="#more-as">Start with 2006</a>
+                </div>
+                <div class="step" id="more-as" data-chapter data-year="2006">
+                    <h2>In 2006, fewer than half of all grades were an A</h2>
+                    <p>
+                        At the University of Illinois, 46 of every 100 grades were an A. More than half were
+                        something lower, so an A told you something.
+                    </p>
+                </div>
+                <div class="step" data-year="2019">
+                    <h2>By 2019, it was 58</h2>
+                    <p>The change was slow enough to miss: usually less than two extra A&rsquo;s per hundred grades each year.</p>
+                </div>
+                <div class="step" data-year="2025">
+                    <h2>In 2025, it was 71</h2>
+                    <p>
+                        Seven in ten grades are now an A. When most grades are the top grade, an A says less about
+                        who did the best work.
+                    </p>
+                    <label class="year-picker">Look up any year
+                        <input type="range" id="squares-slider" min="2006" max="2025" value="2025" step="1">
+                    </label>
+                </div>
+            </div>
+            <figure class="scene" id="fig-squares">
+                <div id="chart-squares"></div>
+                <figcaption>
+                    <span class="squares-count" id="squares-count">Of 100 grades, how many are an A?</span>
+                    <span class="source">All letter grades, University of Illinois Urbana-Champaign</span>
+                </figcaption>
+            </figure>
+        </section>
+
+        <!-- ============ Before AI: the timeline ============ -->
+        <section id="before-ai" data-chapter>
+            <div class="scrolly">
+                <div class="steps" id="timeline-steps">
+                    <div class="step">
+                        <h2>But this started before AI</h2>
+                        <p>
+                            It is easy to blame the chatbots. ChatGPT only arrived in November 2022, though. Here are the
+                            same grades, year by year.
+                        </p>
+                    </div>
+                    <div class="step" data-from="2006" data-to="2019">
+                        <h3>2006 to 2019: a slow climb</h3>
+                        <p>The share of A&rsquo;s went from 46% to 58%. ChatGPT did not exist in any of these years.</p>
+                    </div>
+                    <div class="step" data-from="2019" data-to="2020">
+                        <h3>2020: the biggest jump</h3>
+                        <p>
+                            A&rsquo;s rose by nine points in a single year. That was the pandemic, when classes moved
+                            online. ChatGPT was still two years away.
+                        </p>
+                    </div>
+                    <div class="step" data-from="2022" data-to="2025">
+                        <h3>After ChatGPT: still climbing</h3>
+                        <p>
+                            From 2022 to 2025 the share rose again, from 66% to 71%. AI may be part of that, but these
+                            numbers cannot prove it.
+                        </p>
+                    </div>
+                </div>
+                <figure class="scene" id="fig-stacked">
+                    <figcaption class="scene-title">Share of each grade, year by year</figcaption>
+                    <div class="legend" data-legend="grades"></div>
+                    <div id="chart-stacked" class="chart"></div>
+                </figure>
+            </div>
+
+            <figure class="beat" id="fig-fan">
+                <div class="beat-text">
+                    <h3>The whole scale moved up</h3>
+                    <p>
+                        This was not only about the best students. The average grade in a typical course rose from 3.26
+                        to 3.65 out of 4.
+                    </p>
+                    <p>
+                        The courses with the lowest grades rose the most, so the gap between tough and generous courses
+                        got smaller.
+                    </p>
+                    <div class="legend" data-legend="fan"></div>
+                </div>
+                <div id="chart-fan" class="chart"></div>
+            </figure>
+
+            <details class="more">
+                <summary>See more: the spread of course averages in every year</summary>
+                <figure class="beat" id="fig-ridgeline">
+                    <div class="beat-text">
+                        <h3>Every year, more courses pile up near the top</h3>
+                        <p>
+                            Each hill shows all course averages in one year. The higher the hill, the more courses have
+                            that average, and the short line marks the middle course.
+                        </p>
+                        <p class="chart-note">Fewer than 1 in 500 averages are below 2.0, so they are left out.</p>
+                        <div class="legend" data-legend="ridge"></div>
+                    </div>
+                    <div id="chart-ridgeline" class="chart"></div>
+                </figure>
+            </details>
+        </section>
+
+        <!-- ============ Where it happened ============ -->
+        <section id="where" class="tinted" data-chapter>
+            <div class="chapter-head">
+                <h2>It happened almost everywhere, but not equally</h2>
+                <p class="lead">
+                    We compared 2019, the last year before the pandemic and ChatGPT, with 2025. Every large subject and
+                    every course level gave more A&rsquo;s.
+                </p>
+            </div>
+
+            <figure class="beat" id="fig-dumbbell">
+                <div class="beat-text">
+                    <h3>Psychology changed the most, Statistics the least</h3>
+                    <p>
+                        In Psychology, 43% of grades were an A in 2019 and 69% in 2025. Even Mathematics, where an A is
+                        still the hardest to get, went up by 14 points.
+                    </p>
+                    <div class="legend" data-legend="years"></div>
+                </div>
+                <div id="chart-dumbbell" class="chart"></div>
+            </figure>
+
+            <figure class="beat is-flipped" id="fig-level">
+                <div class="beat-text">
+                    <h3>From first-year courses to graduate school</h3>
+                    <p>
+                        The middle years gained the most: about 15 points in 200- and 300-level courses. Graduate courses
+                        started high and still went up.
+                    </p>
+                    <div class="legend" data-legend="years"></div>
+                </div>
+                <div id="chart-level" class="chart"></div>
+            </figure>
+
+            <figure class="beat" id="fig-format">
+                <div class="beat-text">
+                    <h3>Online courses give the most A&rsquo;s</h3>
+                    <p>
+                        In 2025, 83% of grades in online courses were an A, against 65% in lectures. This is where help
+                        from AI would be hardest to notice.
+                    </p>
+                    <p>It is a clue, not proof: online courses also cover other subjects and attract other students.</p>
+                </div>
+                <div id="chart-format" class="chart"></div>
+            </figure>
+
+            <details class="more">
+                <summary>See more: twenty years of every subject, and how much courses differ</summary>
+                <figure class="beat" id="fig-heatmap">
+                    <div class="beat-text">
+                        <h3>Every large subject is filling up with A&rsquo;s</h3>
+                        <p>Each row is a subject and each column a year. The stronger the purple, the more A&rsquo;s.</p>
+                        <div class="legend" data-legend="heat"></div>
+                    </div>
+                    <div id="chart-heatmap" class="chart"></div>
+                </figure>
+                <figure class="beat" id="fig-violin">
+                    <div class="beat-text">
+                        <h3>Graduate courses were already near the top</h3>
+                        <p>
+                            The wider the shape, the more courses have that average. The left half is 2019, the right half
+                            2025, and the thick line marks the middle course.
+                        </p>
+                        <div class="legend" data-legend="violin"></div>
+                    </div>
+                    <div id="chart-violin" class="chart"></div>
+                </figure>
+                <figure class="beat" id="fig-boxplot">
+                    <div class="beat-text">
+                        <h3>The same grade is easier to get in some subjects</h3>
+                        <p>
+                            In 2025 a typical Business course averaged 3.80 and a typical Math course 3.18. Each dot is one
+                            course. The box holds the middle half, and the thick line marks the middle course.
+                        </p>
+                    </div>
+                    <div id="chart-boxplot" class="chart"></div>
+                </figure>
+            </details>
+        </section>
+
+        <!-- ============ Beyond grades: the map ============ -->
+        <section id="beyond" data-chapter>
+            <figure class="beat is-map" id="fig-map">
+                <div class="beat-text">
+                    <h2>A degree is not equally common everywhere</h2>
+                    <p class="lead">
+                        In Massachusetts, 48% of adults have a degree. In West Virginia, 24% do.
+                    </p>
+                    <p>
+                        Where few people have one, a degree alone can set you apart. Where many do, the grade on it
+                        has to say more, just as grades are saying less.
+                    </p>
+                    <p class="chart-note">
+                        Adults aged 25 and over with a bachelor&rsquo;s degree or higher, 2024. Illinois, where our grades
+                        come from, is outlined. Tap or hover over any state.
+                    </p>
+                    <div class="legend" data-legend="map"></div>
+                </div>
+                <div id="chart-map" class="chart"></div>
+            </figure>
+        </section>
+
+        <!-- ============ The answer ============ -->
+        <section id="worth-it" class="ending on-field" data-chapter>
+            <div class="chapter-head">
+                <h2>So, is it worth it?</h2>
+                <p class="lead">
+                    We cannot tell you what a degree will earn you. We can tell you that an A says less on its own than
+                    it used to, and that AI is at most part of the reason.
+                </p>
+            </div>
+
+            <ul class="findings">
+                <li>
+                    <div class="chart" id="chart-sum-grades"></div>
+                    <strong>An A is now the normal grade.</strong>
+                    It went from 46% of grades to 71%.
+                </li>
+                <li>
+                    <div class="chart" id="chart-sum-averages"></div>
+                    <strong>The whole scale moved up.</strong>
+                    There is little room left at the top.
+                </li>
+                <li>
+                    <div class="chart" id="chart-sum-degrees"></div>
+                    <strong>Place matters.</strong>
+                    A degree is twice as common in some states as in others.
+                </li>
+            </ul>
+
+            <h3 class="tips-title">If you are choosing a degree</h3>
+            <ol class="tips">
+                <li><strong>Ask what you will be able to show.</strong> A project, a portfolio or an internship says things a grade no longer can.</li>
+                <li><strong>Look beyond the average grade.</strong> A 3.8 is ordinary in one subject and rare in another.</li>
+                <li><strong>Think about where you want to work.</strong> The same degree is common in one place and rare in another.</li>
+            </ol>
+
+            <p class="to-method"><a href="methodology.html">How we know this: data, method and limits</a></p>
+        </section>
+    </main>
+
+    <button type="button" class="to-top" id="to-top" aria-label="Back to top" title="Back to top">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg>
+    </button>
+
+    <footer class="site-footer on-field">
+        <img src="logo_verticale_COLORE.png" alt="University of Genoa logo" class="project-logo">
+        <div class="footer-text">
+            <p>
+                <strong>M+Mints</strong><br>
+                Amirhossein Mahdinejad &mdash; data preprocessing, back-end and front-end development<br>
+                Mehrsa Malek Zadeh Amoli &mdash; documentation and front-end development<br>
+                Mohammad Hashemi &mdash; prompt and front-end development
+            </p>
+            <p>Data Visualization course, University of Genoa, 2026. <a href="methodology.html">Methodology</a></p>
+            <p>
+                Data: <a href="https://github.com/wadefagen/datasets/tree/main/gpa">UIUC GPA dataset</a>
+                (Wade Fagen-Ulmschneider, University of Illinois) and
+                <a href="https://data.census.gov/table/ACSDT1Y2024.B15003">U.S. Census Bureau, ACS 2024, table B15003</a>.
+                Charts made with <a href="https://d3js.org/">D3.js</a>.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/distributions.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/story.js"></script>
+</body>
+</html>
