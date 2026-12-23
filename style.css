@@ -257,6 +257,26 @@ main > #before-ai { padding-top: 0; }
 .more > .beat { padding: 32px 0 48px; }
 .more > .beat + .beat { margin-top: 24px; }
 
+/* ===== Stops: scrolling halts at every stage of the story (.stop) =====
+ * Mouse and trackpad: js/steps.js moves one stop at a time. Touch: the browser's own snapping. */
+@media (min-width: 1001px) {
+    .beat.stop, #beyond .beat { min-height: calc(100vh - var(--header)); align-content: center; }
+    main > section > .beat + .beat.stop, .scrolly + .beat.stop, .beat.stop + .more { margin-top: 0; }
+    .beat.stop:has(+ .more) { min-height: calc(100vh - var(--header) - 90px); } /* "See more" shows at the same stop */
+    main:not(.method) > #beyond { padding-block: 0; }
+    #beyond .beat { padding-block: 24px; }
+    #beyond h2 { font-size: clamp(1.9rem, 2.8vw, 2.6rem); }
+    main:not(.method) > section.stop-end { padding-bottom: 24px; }
+    .more > .beat.stop { min-height: 0; }
+}
+@media (max-width: 1000px) { .beat.stop { scroll-margin-top: 28px; } }
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:has(.stop) { scroll-snap-type: y mandatory; }
+    .stop { scroll-snap-align: start; scroll-snap-stop: always; }
+    details:not([open]) .stop { scroll-snap-align: none; }
+    .site-footer { scroll-snap-align: end; }
+}
+
 /* ===== Ending ===== */
 .findings, .tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px clamp(32px, 5vw, 80px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .findings strong, .tips strong { display: block; margin-bottom: 8px; font: 700 1.3rem/1.25 var(--slab); }

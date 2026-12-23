@@ -39,7 +39,7 @@
         <!-- ============ The question, and the count: 100 squares that stay while the text moves ============ -->
         <section class="scrolly opening on-field">
             <div class="steps" id="squares-steps">
-                <div class="step step-title" id="question" data-chapter data-year="">
+                <div class="step step-title stop" id="question" data-chapter data-year="">
                     <h1>Is an A still worth what it was?</h1>
                     <p class="lead">
                         AI can now write the essay, solve the problem set and fix the code. Those are the tasks
@@ -52,18 +52,18 @@
                     <p class="byline">By Amirhossein Mahdinejad, Mehrsa Malek Zadeh Amoli and Mohammad Hashemi</p>
                     <a class="scroll-cue" href="#more-as">Start with 2006</a>
                 </div>
-                <div class="step" id="more-as" data-chapter data-year="2006">
+                <div class="step stop" id="more-as" data-chapter data-year="2006">
                     <h2>In 2006, fewer than half of all grades were an A</h2>
                     <p>
                         At the University of Illinois, 46 of every 100 grades were an A. More than half were
                         something lower, so an A told you something.
                     </p>
                 </div>
-                <div class="step" data-year="2019">
+                <div class="step stop" data-year="2019">
                     <h2>By 2019, it was 58</h2>
                     <p>The change was slow enough to miss: usually less than two extra A&rsquo;s per hundred grades each year.</p>
                 </div>
-                <div class="step" data-year="2025">
+                <div class="step stop" data-year="2025">
                     <h2>In 2025, it was 71</h2>
                     <p>
                         Seven in ten grades are now an A. When most grades are the top grade, an A says less about
@@ -84,28 +84,28 @@
         </section>
 
         <!-- ============ Before AI: the timeline ============ -->
-        <section id="before-ai" data-chapter>
+        <section id="before-ai" class="stop-end" data-chapter>
             <div class="scrolly">
                 <div class="steps" id="timeline-steps">
-                    <div class="step">
+                    <div class="step stop">
                         <h2>But this started before AI</h2>
                         <p>
                             It is easy to blame the chatbots. ChatGPT only arrived in November 2022, though. Here are the
                             same grades, year by year.
                         </p>
                     </div>
-                    <div class="step" data-from="2006" data-to="2019">
+                    <div class="step stop" data-from="2006" data-to="2019">
                         <h3>2006 to 2019: a slow climb</h3>
                         <p>The share of A&rsquo;s went from 46% to 58%. ChatGPT did not exist in any of these years.</p>
                     </div>
-                    <div class="step" data-from="2019" data-to="2020">
+                    <div class="step stop" data-from="2019" data-to="2020">
                         <h3>2020: the biggest jump</h3>
                         <p>
                             A&rsquo;s rose by nine points in a single year. That was the pandemic, when classes moved
                             online. ChatGPT was still two years away.
                         </p>
                     </div>
-                    <div class="step" data-from="2022" data-to="2025">
+                    <div class="step stop" data-from="2022" data-to="2025">
                         <h3>After ChatGPT: still climbing</h3>
                         <p>
                             From 2022 to 2025 the share rose again, from 66% to 71%. AI may be part of that, but these
@@ -120,7 +120,7 @@
                 </figure>
             </div>
 
-            <figure class="beat" id="fig-fan">
+            <figure class="beat stop" id="fig-fan">
                 <div class="beat-text">
                     <h3>The whole scale moved up</h3>
                     <p>
@@ -138,7 +138,7 @@
 
             <details class="more">
                 <summary>See more: the spread of course averages in every year</summary>
-                <figure class="beat" id="fig-ridgeline">
+                <figure class="beat stop" id="fig-ridgeline">
                     <div class="beat-text">
                         <h3>Every year, more courses pile up near the top</h3>
                         <p>
@@ -154,7 +154,7 @@
         </section>
 
         <!-- ============ Where it happened ============ -->
-        <section id="where" class="tinted" data-chapter>
+        <section id="where" class="tinted stop stop-end" data-chapter>
             <div class="chapter-head">
                 <h2>It happened almost everywhere, but not equally</h2>
                 <p class="lead">
@@ -163,7 +163,7 @@
                 </p>
             </div>
 
-            <figure class="beat" id="fig-dumbbell">
+            <figure class="beat stop" id="fig-dumbbell">
                 <div class="beat-text">
                     <h3>Psychology changed the most, Statistics the least</h3>
                     <p>
@@ -175,7 +175,7 @@
                 <div id="chart-dumbbell" class="chart"></div>
             </figure>
 
-            <figure class="beat is-flipped" id="fig-level">
+            <figure class="beat is-flipped stop" id="fig-level">
                 <div class="beat-text">
                     <h3>From first-year courses to graduate school</h3>
                     <p>
@@ -187,7 +187,7 @@
                 <div id="chart-level" class="chart"></div>
             </figure>
 
-            <figure class="beat" id="fig-format">
+            <figure class="beat stop" id="fig-format">
                 <div class="beat-text">
                     <h3>Online courses give the most A&rsquo;s</h3>
                     <p>
@@ -201,7 +201,7 @@
 
             <details class="more">
                 <summary>See more: twenty years of every subject, and how much courses differ</summary>
-                <figure class="beat" id="fig-heatmap">
+                <figure class="beat stop" id="fig-heatmap">
                     <div class="beat-text">
                         <h3>Every large subject is filling up with A&rsquo;s</h3>
                         <p>Each row is a subject and each column a year. The stronger the purple, the more A&rsquo;s.</p>
@@ -209,7 +209,7 @@
                     </div>
                     <div id="chart-heatmap" class="chart"></div>
                 </figure>
-                <figure class="beat" id="fig-violin">
+                <figure class="beat stop" id="fig-violin">
                     <div class="beat-text">
                         <h3>Graduate courses were already near the top</h3>
                         <p>
@@ -220,7 +220,7 @@
                     </div>
                     <div id="chart-violin" class="chart"></div>
                 </figure>
-                <figure class="beat" id="fig-boxplot">
+                <figure class="beat stop" id="fig-boxplot">
                     <div class="beat-text">
                         <h3>The same grade is easier to get in some subjects</h3>
                         <p>
@@ -234,7 +234,7 @@
         </section>
 
         <!-- ============ Beyond grades: the map ============ -->
-        <section id="beyond" data-chapter>
+        <section id="beyond" class="stop" data-chapter>
             <figure class="beat is-map" id="fig-map">
                 <div class="beat-text">
                     <h2>A degree is not equally common everywhere</h2>
@@ -256,7 +256,7 @@
         </section>
 
         <!-- ============ The answer ============ -->
-        <section id="worth-it" class="ending on-field" data-chapter>
+        <section id="worth-it" class="ending on-field stop" data-chapter>
             <div class="chapter-head">
                 <h2>So, is it worth it?</h2>
                 <p class="lead">
@@ -324,5 +324,6 @@
     <script src="js/distributions.js"></script>
     <script src="js/map.js"></script>
     <script src="js/story.js"></script>
+    <script src="js/steps.js"></script>
 </body>
 </html>
