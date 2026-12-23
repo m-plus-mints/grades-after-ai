@@ -32,7 +32,7 @@ function drawMap(us, data) {
     const width = 820, height = 500;
     const svg = makeSvg("#chart-map", width, height,
         "Map of the United States: share of adults aged 25 and over with a bachelor's degree or higher, by state, 2024");
-    const projection = d3.geoAlbersUsa().fitExtent([[8, 40], [width - 8, height - 8]],
+    const projection = d3.geoAlbersUsa().fitExtent([[8, 40], [width - (phone ? 8 : 96), height - 8]],
         { type: "FeatureCollection", features: states });
     const path = d3.geoPath(projection);
 
@@ -58,6 +58,18 @@ function drawMap(us, data) {
     svg.append("line").attr("class", "map-leader").attr("x1", ix).attr("x2", ix).attr("y1", 34).attr("y2", path.bounds(illinois)[0][1]);
     svg.append("text").attr("class", "value-label").attr("x", ix).attr("y", 26).attr("text-anchor", "middle")
         .text(`Illinois ${pct(byFips.get(illinois.id).bachelor_or_higher_pct)}`);
+
+    // The two states the text compares, named in the sea beside them. Phones have no room; the text gives both numbers.
+    if (!phone) [["Massachusetts", -6], ["West Virginia", 78]].forEach(([name, dy]) => {
+        const state = states.find(d => d.properties.name === name);
+        const [sx, sy] = path.centroid(state);
+        const lx = width - 92, ly = sy + dy;
+        svg.append("path").attr("class", "map-outline is-thin").attr("d", path(state));
+        svg.append("line").attr("class", "map-leader").attr("x1", sx).attr("y1", sy).attr("x2", lx - 4).attr("y2", ly);
+        const label = svg.append("text").attr("class", "value-label").attr("x", lx).attr("y", ly);
+        label.append("tspan").attr("x", lx).text(name);
+        label.append("tspan").attr("x", lx).attr("dy", "1.25em").text(pct(byFips.get(state.id).bachelor_or_higher_pct));
+    });
 
     marks
         .on("mousemove", (event, d) => {

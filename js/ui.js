@@ -60,6 +60,7 @@ function updateReading() {
         if (a.hash === `#${here.id}`) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
     });
+    document.getElementById("to-top").classList.toggle("is-shown", window.scrollY > window.innerHeight / 2);
     const length = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.setProperty("--read", length > 0 ? Math.min(1, window.scrollY / length) : 0);
 }
@@ -72,7 +73,7 @@ function queueReading() {
 window.addEventListener("scroll", queueReading, { passive: true });
 window.addEventListener("resize", queueReading);
 
-/* ---------- Back to top ---------- */
+/* ---------- Back to top: only once there is somewhere to go back to ---------- */
 
 document.getElementById("to-top").addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });

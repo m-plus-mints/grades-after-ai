@@ -46,6 +46,13 @@ function hoverOff(svg) {
     hideTip();
 }
 
+/* The marks a chart's title talks about keep their full colour; the others go paler, and their names stay regular.
+ * All text stays readable, and pointing at the chart or pressing its legend brings every mark back. */
+function stress(svg, shapes, picked, name) {
+    svg.selectAll(shapes).classed("is-quiet", d => !picked.includes(name(d)));
+    svg.selectAll(".axis .tick text").classed("is-picked", d => picked.includes(d));
+}
+
 function makeSvg(id, width, height, label) {
     return d3.select(id).append("svg")
         .attr("viewBox", `0 0 ${width} ${height}`)
@@ -217,6 +224,8 @@ function drawGrouped(data) {
         .on("mousemove", moveTip)
         .on("mouseleave", () => hoverOff(svg));
 
+    stress(svg, "path.mark", ["200-level", "300-level"], d => d.level);
+
     addTable("#chart-level", ["Course level", "2019", "2025", "Change"], data.map(d => [d.level, pct(d["2019"]), pct(d["2025"]), pts(d["2025"] - d["2019"])]));
 }
 
@@ -261,6 +270,8 @@ function drawBar(data) {
         })
         .on("mousemove", moveTip)
         .on("mouseleave", () => hoverOff(svg));
+
+    stress(svg, ".fill-bar", ["Online"], d => d.format);
 
     addTable("#chart-format", ["Course format", "A grades, 2025", "Letter grades given"], data.map(d => [d.format, pct(d.shareA), d3.format(",")(d.graded)]));
 }
@@ -351,6 +362,8 @@ function drawDumbbell(data) {
         })
         .on("mousemove", moveTip)
         .on("mouseleave", () => hoverOff(svg));
+
+    stress(svg, ".dumbbell-link, .dot", ["Psychology", "Statistics"], d => d.subject);
 
     addTable("#chart-dumbbell", ["Subject", "2019", "2025", "Change"], data.map(d => [d.subject, pct(d["2019"]), pct(d["2025"]), pts(d.change)]));
 }

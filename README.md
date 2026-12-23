@@ -34,11 +34,13 @@ No values are imputed: the scripts aggregate the published counts and estimates 
 | `index.html` | The story |
 | `methodology.html` | Sources, method, limits and team |
 | `style.css` | All styling, including chart colours (the SVG uses CSS classes only) |
+| `favicon.png`, `apple-touch-icon.png` | The M+Mints logo, for the browser tab and the phone home screen |
 | `js/theme.js` | Light and dark theme (light is the default) |
 | `js/ui.js` | Chart loading, menu, reading progress, scroll steps, chart entrances, legend filters, data tables |
 | `js/charts.js` | Shared chart helpers and the charts about the share of A grades |
 | `js/distributions.js` | The charts about course averages |
 | `js/map.js` | The map |
+| `js/steps.js` | Stops: the wheel, trackpad and Page Up/Down keys move one stage at a time |
 | `js/story.js` | The opening squares and the small pictures of the ending |
 | `data/*.json` | Small pre-aggregated files that the charts load |
 | `scripts/*.py` | Build `data/` from the public sources |
@@ -47,7 +49,8 @@ No build step: plain HTML, CSS and JavaScript with [D3.js](https://d3js.org/) v7
 
 ## Design
 
-- **Scrolling:** in two scenes the picture stays in place and changes as the text moves past. The menu follows the story and marks the part being read. "See more" boxes hold the charts for curious readers.
+- **Scrolling:** in two scenes the picture stays in place and changes as the text moves past. Scrolling stops at every stage (`.stop`), so one flick never skips a chart; a stage taller than the screen scrolls normally first. Readers who ask for reduced motion scroll freely. The menu follows the story and marks the part being read. "See more" boxes hold the charts for curious readers.
+- **Emphasis:** the marks a chart's title talks about keep their full colour and the rest go paler, until the reader points at the chart.
 - **Colour:** purple and yellow-orange, defined once as tokens at the top of `style.css`. Purple shades mean grades, yellow-orange against purple means 2019 against 2025, and yellow-orange shades mean the share of degree holders on the map.
 - **Typography:** Roboto Slab for headings, Fira Sans for text.
 - **Access:** every chart except the opening squares and the ending has a "Show the numbers" table, legend entries single out one group, and animations are off for readers who ask their device for reduced motion.
